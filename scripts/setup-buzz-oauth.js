@@ -121,12 +121,13 @@ async function getOrCreateAccount(server, adminToken) {
     const domains = await listDomains(server, adminToken);
     if (domains.length > 0) {
       process.stdout.write(' done\n\n');
-      domains.forEach((d, i) => {
-        process.stdout.write(`  ${String(i + 1).padStart(2)}. ${d[1].padEnd(30)} (id: ${d[0]})\n`);
+      // Ask for the domain id itself, not a position in this list: domain ids are numbers
+      // too, so "pick a number or type an id" cannot tell the two apart.
+      const width = Math.max(...domains.map((d) => d[0].length));
+      domains.forEach((d) => {
+        process.stdout.write(`  ${d[0].padStart(width)}  ${d[1]}\n`);
       });
-      const choice = await common.promptRequired('\nEnter domain number or type the domainid directly');
-      const n = parseInt(choice, 10);
-      targetDomain = (/^\d+$/.test(choice) && n >= 1 && n <= domains.length) ? domains[n - 1][0] : choice;
+      targetDomain = await common.promptRequired('\nDomain id for the new account (from the list above)');
     } else {
       // An empty list is normal when the admin holds no ReadDomain right anywhere,
       // or when the domain simply has no child domains.  Not an error -- just ask.
